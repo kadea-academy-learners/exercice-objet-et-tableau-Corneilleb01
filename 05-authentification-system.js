@@ -18,14 +18,74 @@
 //    - Si l'utilisateur est bloqué (`estBloque` à true), retourne un message d'erreur spécifique.
 //    - Sinon, met à jour `estConnecte` à true pour cet utilisateur et retourne l'objet utilisateur connecté.
 
+// 1. Création du tableau de base de données
 const baseDeDonnees = [];
 
+// Fonction pour générer un ID unique simple
+let idCounter = 1;
+
+// 2. Fonction d'inscription
 function signUp(nom, email, password, confirmPassword) {
-	
+    // Vérifier si l'email existe déjà
+    const existe = baseDeDonnees.some(user => user.email === email);
+    if (existe) {
+        return "Erreur: cet email existe déjà";
+    }
+
+    // Vérifier la correspondance des mots de passe
+    if (password !== confirmPassword) {
+        return "Erreur: les mots de passe ne correspondent pas";
+    }
+
+    // Création du nouvel utilisateur
+    const nouvelUtilisateur = {
+        id: idCounter++,
+        nom: nom,
+        email: email,
+        password: password,
+        estConnecte: false,
+        estBloque: false
+    };
+
+    // Ajout à la base de données
+    baseDeDonnees.push(nouvelUtilisateur);
+
+    return nouvelUtilisateur;
 }
 
-function login() {
-	
+// 3. Fonction de connexion
+function login(email, password) {
+    // Recherche de l'utilisateur
+    const utilisateur = baseDeDonnees.find(user => user.email === email);
+
+    if (!utilisateur || utilisateur.password !== password) {
+        return "Erreur: mot de passe incorrect";
+    }
+
+    if (utilisateur.estBloque) {
+        return "Erreur: utilisateur bloqué";
+    }
+
+    // Mettre à jour l'état de connexion
+    utilisateur.estConnecte = true;
+
+    return utilisateur;
 }
 
+// --- Exemple d'utilisation ---
+
+// Inscription
+console.log(signUp("Alice", "alice@example.com", "1234", "1234"));
+console.log(signUp("Bob", "bob@example.com", "abcd", "abcd"));
+
+// Tentative de connexion
+console.log(login("alice@example.com", "1234")); // Réussi
+console.log(login("bob@example.com", "wrong"));  // Erreur mot de passe
+console.log(login("charlie@example.com", "123")); // Erreur utilisateur non trouvé
+
+// Bloquer un utilisateur et tester la connexion
+baseDeDonnees[1].estBloque = true;
+console.log(login("bob@example.com", "abcd")); // Erreur utilisateur bloqué
+
+// Module export
 module.exports = { baseDeDonnees, signUp, login };
